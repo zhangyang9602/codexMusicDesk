@@ -2,7 +2,7 @@
 
 **Date:** 2026-05-10
 
-**Scope:** Improve the playback-page and drawer lyric presentation so it feels closer to NetEase Cloud Music: current line emphasis, surrounding-line dimming, and smooth automatic scrolling that follows playback progress. This design does not change lyric fetching, search, queue management, or audio playback behavior.
+**Scope:** Add a dedicated lyric page that opens from the playback cover, keeps the bottom player bar visible, and presents lyrics in a NetEase Cloud Music-like style with current line emphasis, surrounding-line dimming, and smooth automatic scrolling that follows playback progress. This design does not change lyric fetching, search, queue management, or audio playback behavior.
 
 ## Goal
 
@@ -11,6 +11,7 @@ Make lyrics easier to read during playback by:
 - parsing lyric text into displayable lines
 - highlighting the currently active line
 - smoothly scrolling the lyric view to keep the active line in view
+- opening a dedicated lyric page from the cover while keeping playback controls visible
 - preserving a readable fallback for lyrics without timestamps
 
 ## Non-Goals
@@ -27,7 +28,7 @@ The app already has:
 
 - current-track lyric text in [playerStore.js](/C:/Users/zys/Desktop/codexMusicDesk/src/renderer/stores/playerStore.js)
 - a playback view that renders lyrics as plain text in [PlaybackView.js](/C:/Users/zys/Desktop/codexMusicDesk/src/renderer/views/PlaybackView.js)
-- a global drawer that also renders the current track lyric text in [AppShell.js](/C:/Users/zys/Desktop/codexMusicDesk/src/renderer/shell/AppShell.js)
+- a shell that keeps the bottom player bar mounted in [AppShell.js](/C:/Users/zys/Desktop/codexMusicDesk/src/renderer/shell/AppShell.js)
 - playback progress updates in the shared player store
 
 The current gaps are:
@@ -36,6 +37,7 @@ The current gaps are:
 - there is no active-line state
 - there is no scroll-follow behavior
 - long lyric content feels dense and hard to scan during playback
+- lyrics live only inside the playback surface instead of a dedicated page
 
 ## Requirements
 
@@ -54,9 +56,9 @@ The current gaps are:
 
 - The current line should be visually distinct without becoming flashy.
 - Surrounding lines should remain readable and provide context.
-- The lyric area should feel compact and stable, not like a separate card stack.
+- The lyric page should feel focused and immersive without hiding playback controls.
 - The interaction should fit the existing dark desktop UI and not introduce a new visual theme.
-- The same lyric presentation should be usable in both the playback page and the global right drawer.
+- The same lyric presentation should be usable in the playback page preview and the dedicated lyric page.
 
 ## Architecture
 
@@ -86,11 +88,19 @@ Responsibilities:
 - apply active / inactive / loading / failed styles
 - scroll the active line into view with smooth motion
 
-### 4. Shared lyric view binding
+### 4. Dedicated lyric route
 
 Responsibilities:
 
-- feed the same lyric line model into the playback page and drawer
+- open the lyric page when the playback cover is clicked
+- keep the bottom player bar visible while the route changes
+- provide a clear back action to the playback page
+
+### 5. Shared lyric view binding
+
+Responsibilities:
+
+- feed the same lyric line model into the playback page preview and dedicated lyric page
 - keep both surfaces visually consistent
 
 ## Data Model
@@ -142,6 +152,12 @@ Status values:
 - failure should still show the retry action
 - lyric display should not jump to an empty layout while the fetch is pending
 
+### Entry and exit
+
+- Clicking the cover in the playback surface should navigate to the dedicated lyric page.
+- The bottom player bar should remain visible during lyric-page navigation.
+- Returning from the lyric page should restore the playback page without resetting playback state.
+
 ## Playback Sync Rules
 
 1. When the track changes, clear the active lyric position.
@@ -156,6 +172,7 @@ Status values:
 - Active-line centering should be stable enough to avoid jitter during small progress updates.
 - Manual user scrolling should not fight the player every frame; the view should only resume auto-follow once playback progression naturally advances to a new active line.
 - If lyric content is short, the view should remain vertically balanced rather than pinned hard to the top.
+- The lyric page should keep enough top and bottom padding to feel like a full-page reading surface.
 
 ## Testing Strategy
 
@@ -166,19 +183,21 @@ Status values:
 - render an active line and inactive lines with distinct states
 - preserve plain-text lyric display when no timestamps are present
 - reset lyric highlight state on track change
+- navigate from the playback cover to the lyric page
+- preserve playback state while switching between playback and lyric pages
 
 ### Visual verification
 
-- playback page with timestamped lyrics
-- playback page with plain-text lyrics
-- drawer lyric view during playback
+- playback page cover entry into lyric page
+- lyric page with timestamped lyrics
+- lyric page with plain-text lyrics
 - active-line centering at different progress positions
 
 ## Risks and Decisions
 
 - Public lyric content may contain mixed timestamped and plain lines, so fallback behavior must stay forgiving.
 - A full word-level karaoke renderer would be larger than needed for this pass.
-- Keeping the same lyric model in both the drawer and playback page avoids duplicated state logic.
+- Keeping the same lyric model in both the playback page preview and the dedicated lyric page avoids duplicated state logic.
 - The scroll effect should stay restrained; the goal is readability, not motion.
 
 ## Decision Summary
@@ -186,4 +205,5 @@ Status values:
 - Parse LRC lyrics into line state in the renderer
 - Highlight the current line and keep it centered with smooth scrolling
 - Fall back cleanly for plain-text lyrics
-- Share the same lyric presentation between playback page and drawer
+- Open a dedicated lyric page from the playback cover while keeping the bottom player visible
+- Share the same lyric presentation between playback page preview and the lyric page
