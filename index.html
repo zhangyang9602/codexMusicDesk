@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Codex Music Desk</title>
+    <link rel="stylesheet" href="./src/renderer/styles/app.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "vue": "./node_modules/vue/dist/vue.esm-browser.prod.js",
+          "vue-router": "./node_modules/vue-router/dist/vue-router.esm-browser.js",
+          "pinia": "./node_modules/pinia/dist/pinia.esm-browser.js",
+          "@vue/devtools-api": "./node_modules/@vue/devtools-api/lib/esm/index.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="./src/renderer/main.js"></script>
+  </body>
+</html>

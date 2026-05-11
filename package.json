@@ -1,0 +1,32 @@
+{
+  "name": "codex-music-desk",
+  "private": true,
+  "version": "0.1.0",
+  "main": "electron/main/index.js",
+  "scripts": {
+    "dev": "electron .",
+    "build": "node scripts/verify.js",
+    "lint": "node scripts/verify.js",
+    "test": "node tests/electron/main/player.test.js && node tests/electron/main/player-queue-end.test.js && node tests/electron/main/library.test.js && node tests/electron/main/user-media-repository.test.js && node tests/electron/main/online/netease-client.test.js && node tests/electron/main/online/stream-resolver.test.js && node tests/electron/main/lyrics-service.test.js && node tests/electron/main/lyrics-alignment-repository.test.js && node tests/electron/main/lyrics-alignment-service.test.js && node tests/electron/main/stream-url-repository.test.js && node tests/electron/main/download-repository.test.js && node tests/electron/main/download-service.test.js && node tests/electron/main/download-library-integration.test.js && node tests/electron/main/settings-controller.test.js && node tests/electron/main/cache-controller.test.js && node tests/renderer/template.test.js && node tests/renderer/asset-loading.test.js && node tests/renderer/ipc-serialization.test.js && node tests/renderer/preload-api.test.js && node tests/renderer/settings-store.test.js && node tests/renderer/settings-cache-ui.test.js && node tests/renderer/media-utils.test.js && node tests/renderer/audio-engine.test.js && node tests/renderer/player-store.test.js && node tests/renderer/player-store-downloads.test.js && node tests/renderer/player-store-online.test.js && node tests/renderer/online-playback-error.test.js && node tests/renderer/online-stream-refresh.test.js && node tests/renderer/discover-view.test.js && node tests/renderer/download-ui.test.js && node tests/renderer/playback-lyrics.test.js && node tests/renderer/lyrics-utils.test.js",
+    "verify:metadata": "node scripts/verify-music-metadata.js",
+    "format": "prettier --write ."
+  },
+  "dependencies": {
+    "axios": "^1.8.2",
+    "music-metadata": "^11.12.3",
+    "pinia": "^3.0.3",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "concurrently": "^9.1.2",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "eslint": "^9.22.0",
+    "eslint-plugin-vue": "^9.33.0",
+    "prettier": "^3.5.3",
+    "vite": "^6.2.1",
+    "wait-on": "^8.0.3"
+  }
+}
